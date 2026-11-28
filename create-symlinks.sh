@@ -27,29 +27,44 @@ link() {
     ok "$src" "$dst"
 }
 
-# Prompt for jj identity and write ~/.config/jj/identity.toml (never committed).
-# jj reads all *.toml files in ~/.config/jj/, so this sits alongside config.toml.
+# Prompt for jj identity (and optional commit signing) and write
+# ~/.config/jj/conf.d/identity.toml (never committed). jj loads config.toml plus
+# every *.toml in ~/.config/jj/conf.d/; it does NOT read other files in ~/.config/jj/.
 setup_jj_identity() {
-    local identity_cfg="$HOME/.config/jj/identity.toml"
-    local current_name="" current_email=""
+    local dir="$HOME/.config/jj/conf.d"
+    local identity_cfg="$dir/identity.toml"
+    local legacy="$HOME/.config/jj/identity.toml"   # old location jj never read
+    local current_name="" current_email="" current_key=""
+    mkdir -p "$dir"
+
+    if [[ ! -f "$identity_cfg" && -f "$legacy" ]]; then
+        mv "$legacy" "$identity_cfg"
+        echo -e "  ${YELLOW}=${NC} moved $legacy -> $identity_cfg"
+    fi
 
     if [[ -f "$identity_cfg" ]]; then
         current_name="$(grep '^name'  "$identity_cfg" | cut -d'"' -f2 || true)"
         current_email="$(grep '^email' "$identity_cfg" | cut -d'"' -f2 || true)"
+        current_key="$(grep '^key'   "$identity_cfg" | cut -d'"' -f2 || true)"
         echo ""
         echo "  Current jj identity:"
-        echo "    name:  ${current_name:-(unset)}"
-        echo "    email: ${current_email:-(unset)}"
+        echo "    name:        ${current_name:-(unset)}"
+        echo "    email:       ${current_email:-(unset)}"
+        echo "    signing key: ${current_key:-(none)}"
         read -rp "  Update jj identity? [y/N] " update
         [[ "${update:-n}" =~ ^[Yy] ]] || return 0
     fi
 
-    local name email
+    local name email key
     read -rp "  jj user.name:  " name
     read -rp "  jj user.email: " email
+    read -rp "  SSH public key to sign commits with (blank = no signing): " key
 
     printf '[user]\nname = "%s"\nemail = "%s"\n' "$name" "$email" > "$identity_cfg"
-    echo -e "  ${GREEN}✓${NC} Written ~/.config/jj/identity.toml (not tracked by git)"
+    if [[ -n "$key" ]]; then
+        printf '\n[signing]\nbackend = "ssh"\nkey = "%s"\nbehavior = "own"\n' "$key" >> "$identity_cfg"
+    fi
+    echo -e "  ${GREEN}✓${NC} Written $identity_cfg (not tracked by git)"
 }
 
 # Prompt for git identity and write ~/.gitconfig.local (never committed).
@@ -93,7 +108,7 @@ setup_git_identity
 # jj — config lives under ~/.config/jj/ (all *.toml files there are merged)
 link "$REPO/dot-jj/config.toml"  "$HOME/.config/jj/config.toml"
 echo ""
-echo -e "  ${BOLD}jj identity${NC} (stored in ~/.config/jj/identity.toml, never committed)"
+echo -e "  ${BOLD}jj identity${NC} (stored in ~/.config/jj/conf.d/identity.toml, never committed)"
 setup_jj_identity
 
 # Neovim
