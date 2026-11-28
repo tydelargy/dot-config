@@ -1,2 +1,19 @@
-# Local git identity — written by create-symlinks.sh, never commit this
+# Local identity — written by create-symlinks.sh, never commit this
 *.local
+identity.toml
+
+# Backups made by install/link scripts and when changing settings
+*.bak
+*.bak-*
+
+# Secrets and keys
+.env
+.env.*
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+.claude/settings.local.json
+
+# Local, personal notes (not part of the repo)
+hyperland-rice.md

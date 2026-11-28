@@ -109,6 +109,9 @@ All installed via apt.
 #### `ghostty.sh`
 Installs [Ghostty](https://ghostty.org/) terminal emulator via a third-party Ubuntu installer script.
 
+#### `spotify.sh`
+Installs [Spotify](https://www.spotify.com/) from the official snap (Spotify's own apt repo is no longer maintained). Re-running refreshes it.
+
 #### `obsidian-theme.sh`
 Installs the [Tokyo Night](https://community.obsidian.md/themes/tokyo-night) Obsidian theme (pinned release) into a vault read from Obsidian's own config, and makes it the active theme. Backs up `appearance.json` first. Obsidian must be closed. Works with any vault; independent of Hyprland.
 
