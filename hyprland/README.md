@@ -1,0 +1,131 @@
+# Hyprland desktop (optional)
+
+A minimal-but-featured [Hyprland](https://hypr.land/) setup for Ubuntu 26.04:
+Tokyo Night theme, a floating waybar, fuzzel launcher, mako notifications,
+lock and idle handling, clipboard history, screenshots, and a keybind viewer.
+
+This folder is **self-contained and optional**. The top-level `install.sh` and
+`create-symlinks.sh` do not touch it. Nothing here is specific to one machine:
+per-machine settings live in untracked files that are seeded from examples.
+
+## Install
+
+```bash
+./install.sh          # apt packages, then link.sh
+./setup.sh            # detect hardware quirks, offer fixes (asks first)
+./setup.sh --check    # read-only health check, safe to run any time
+```
+
+Then pick **Hyprland** from the gear icon on the GDM login screen. The normal
+GNOME session stays available as a fallback.
+
+The default terminal is Ghostty (`$terminal` in `hyprland.conf`); kitty is
+installed too if you would rather use that.
+
+## Layout
+
+```
+install.sh        apt packages + link.sh
+link.sh           symlink configs into ~/.config, seed per-machine files
+setup.sh          hardware detection and health check
+config/           mirrors ~/.config
+  hypr/           hyprland, hypridle, hyprlock, hyprpaper, scripts/
+  waybar/ fuzzel/ mako/ xdg-desktop-portal/ mimeapps.list
+wallpapers/       default.png (plain Tokyo Night background)
+docs/troubleshooting.md   incident log, debugging, recovery
+```
+
+## Per-machine files (never overwritten)
+
+`link.sh` copies these once and then leaves them alone:
+
+| File | Purpose |
+|---|---|
+| `~/.config/hypr/monitors.conf` | Monitor layout. Edit by hand or with `nwg-displays` (`Super+Ctrl+D`). Seeded from `monitors.conf.example`. |
+| `~/.config/hypr/local.conf` | Machine quirks, sourced last (GPU selection etc.). Seeded from `local.conf.example`. |
+| `~/.config/hypr/workspaces.conf` | Optional workspace rules; also where `nwg-displays` writes. |
+| `~/.config/mimeapps.list` | Default apps (Firefox, Nautilus). |
+| `~/Pictures/wallpapers/wallpaper.png` | Wallpaper and lock screen image. Replace it with any picture. |
+
+## Keybinds
+
+`Super` is the modifier. **`Super+K` shows the full live list.**
+
+| Keybind | Action |
+|---|---|
+| `Super+Return` / `D` / `E` | Terminal / launcher / files |
+| `Super+Q` / `F` / `V` | Close / fullscreen / toggle floating |
+| `Super+1..9` (`+Shift`) | Go to workspace (move window there) |
+| `Super+L` | Lock screen |
+| `Super+Esc` | Power menu |
+| `Super+Shift+V` | Clipboard history |
+| `Super+Shift+P` | Screenshot region (`Ctrl`: screen, `Alt`: window, `Ctrl+Shift`: annotate) |
+| `Super+,` | GNOME Settings (its display panel does not work under Hyprland) |
+| `Super+Ctrl+D` | Display settings (`nwg-displays`, writes `monitors.conf`) |
+
+Hyprland and waybar reload on save. After editing waybar's `config.jsonc`,
+run `pkill -SIGUSR2 waybar`.
+
+## What `setup.sh` does
+
+It detects, asks, and changes nothing on an ordinary single-GPU machine.
+
+- Finds a server-board BMC video chip (ASPEED `ast`) and offers to disable its
+  phantom output and restrict Hyprland to the real GPU (see below).
+- Checks the cursor theme, the GTK cursor setting, and that `nm-applet` is not
+  duplicating the waybar network module.
+- `--check` also verifies required binaries, `hyprctl configerrors`, that each
+  background service runs once, and that no crash report is newer than the
+  running session.
+- `--yes` accepts every offered fix.
+
+## Gotchas
+
+- **Never run a bare `grim`.** A phantom output never answers and hangs a
+  full-desktop capture. Use `grim -o <monitor>` or a region. `screenshot.sh`
+  already does.
+- **Never force `cursor:no_hardware_cursors`.** It left a frozen ghost cursor
+  on an NVIDIA machine.
+- **Never use `misc:disable_hyprland_guiutils_check`.** The warning is real;
+  `hyprland-qtutils` (installed by `install.sh`) provides what Hyprland wants.
+- **`AQ_DRM_DEVICES` is colon-separated**, and PCI by-path names contain colons.
+  Point it at a colon-free symlink (`setup.sh` does this) or Hyprland crashes
+  on login.
+- **Test `hyprlock` carefully** (keep a second TTY, `Ctrl+Alt+F3`, and unlock
+  with `pkill -USR1 hyprlock`).
+- `hypridle` locks after 30 minutes. Its screen-off step is commented out until
+  it is tested on your hardware.
+
+## Special section: server boards and multi-GPU machines
+
+Most of the trouble documented in [`docs/troubleshooting.md`](docs/troubleshooting.md)
+came from one rig, a workstation on a **server motherboard**. It is kept here as
+a worked example, because other server boards and multi-GPU desktops are likely
+to hit the same things.
+
+**The rig:** NVIDIA RTX A6000 plus the board's ASPEED AST BMC video chip,
+driving a 5120x2160 @ 180 Hz ultrawide on the NVIDIA card.
+
+**What went wrong, and what fixed it:**
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| `grim` hangs; `hyprlock` could lock the session unrecoverably | The BMC chip exposes a `VGA-1` output that is always "connected" but never answers | `monitor = VGA-1, disable` in `monitors.conf`; screenshots use `-o`/`-g` |
+| Slow login, then Hyprland failing to start | Hyprland probes both GPUs | `env = AQ_DRM_DEVICES,~/.config/hypr/gpu-primary` in `local.conf`, a symlink to the NVIDIA card |
+| Hyprland crash on every login after the first fix attempt | `AQ_DRM_DEVICES` was given a path containing `:` | Use the colon-free symlink |
+| Frozen second cursor | Not conclusively explained; forcing a software cursor made it worse | Leave the hardware cursor alone; `Ctrl+Alt+F3` then `Ctrl+Alt+F2` clears it |
+| Segfault in `libaquamarine` on logout | Unconfirmed; may involve tearing down the BMC output | Open question; see the doc |
+
+`setup.sh` automates the detection and the two config changes. If those are not
+enough, the doc has an escalation ladder (kernel parameters, NVIDIA module
+settings, blacklisting the `ast` driver, a newer Hyprland, and falling back to
+GNOME).
+
+**On a laptop or single-GPU desktop none of this applies**, and `setup.sh`
+will report nothing to do.
+
+## Still to do
+
+- Move the `hyprlock`/`hypridle` test harnesses into `config/hypr/scripts/`.
+- Rice buckets not yet done: scratchpad terminal, resize submap, waybar media
+  and power modules, GTK/Qt theme, color picker, screen recording, night light.

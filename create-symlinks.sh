@@ -23,7 +23,7 @@ link() {
         backup "$dst"
     fi
 
-    ln -sf "$src" "$dst"
+    ln -sfn "$src" "$dst"
     ok "$src" "$dst"
 }
 

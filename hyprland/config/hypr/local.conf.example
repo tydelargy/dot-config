@@ -1,0 +1,13 @@
+# Machine-specific Hyprland settings. link.sh copies this to
+# ~/.config/hypr/local.conf if it doesn't exist; after that it is local and
+# untracked. It is sourced last, so it can override anything.
+#
+# Do NOT force software cursors (cursor:no_hardware_cursors) as an NVIDIA
+# workaround: on this setup it left a stale cursor from the login screen on
+# screen. The default hardware cursor is correct.
+#
+# Multi-GPU: restrict Hyprland to one GPU. AQ_DRM_DEVICES is a colon-separated
+# list and PCI paths contain colons, so use a colon-free symlink:
+#   ls -l /dev/dri/by-path/ | rg card        # find your GPU's PCI path
+#   ln -sfn /dev/dri/by-path/pci-0000:00:00.0-card ~/.config/hypr/gpu-primary
+# env = AQ_DRM_DEVICES,/home/YOU/.config/hypr/gpu-primary

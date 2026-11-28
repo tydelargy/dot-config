@@ -187,6 +187,12 @@ Git configuration. User identity is loaded from `~/.gitconfig.local` (not in thi
 
 ---
 
+## Hyprland (optional)
+
+A self-contained Hyprland desktop lives in [`hyprland/`](hyprland/README.md). It is not part of `install.sh`; run `hyprland/install.sh` if you want it.
+
+---
+
 ## Claude Code Config
 
 ### `dot-claude/CLAUDE.md`
