@@ -11,3 +11,7 @@
 #   ls -l /dev/dri/by-path/ | rg card        # find your GPU's PCI path
 #   ln -sfn /dev/dri/by-path/pci-0000:00:00.0-card ~/.config/hypr/gpu-primary
 # env = AQ_DRM_DEVICES,/home/YOU/.config/hypr/gpu-primary
+
+# NVIDIA: if GTK4 apps (e.g. the Showtime video player) crash with
+# "vkAllocateMemory(): VK_ERROR_OUT_OF_DEVICE_MEMORY", use the OpenGL renderer:
+# env = GSK_RENDERER,gl

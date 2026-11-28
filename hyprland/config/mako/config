@@ -14,3 +14,6 @@ max-icon-size=48
 [urgency=high]
 border-color=#f7768e
 default-timeout=0
+
+[mode=do-not-disturb]
+invisible=1

@@ -9,8 +9,8 @@
     "reload_style_on_change": true,
 
     "modules-left": ["hyprland/workspaces", "hyprland/window"],
-    "modules-center": ["clock"],
-    "modules-right": ["cpu", "memory", "pulseaudio", "network", "battery", "tray"],
+    "modules-center": ["clock", "mpris"],
+    "modules-right": ["custom/recording", "cpu", "memory", "custom/gpu", "pulseaudio", "network", "battery", "custom/dnd", "tray", "custom/power"],
 
     "hyprland/workspaces": {
         "format": "{id}",
@@ -64,6 +64,38 @@
         "format-charging": "  {capacity}%",
         "format-icons": ["", "", "", "", ""],
         "states": { "warning": 25, "critical": 10 }
+    },
+    "mpris": {
+        "format": "\uf001  {title} - {artist}",
+        "format-paused": "\uf04c  {title}",
+        "max-length": 45,
+        "ignored-players": ["firefox", "Showtime", "org.gnome.Showtime"],
+        "tooltip": false
+    },
+    "custom/recording": {
+        "exec": "~/.config/hypr/scripts/recording-status.sh",
+        "return-type": "json",
+        "interval": 1,
+        "on-click": "pkill -INT -x wf-recorder"
+    },
+    "custom/gpu": {
+        "exec": "~/.config/hypr/scripts/gpu.sh",
+        "return-type": "json",
+        "format": "\uf2db  {}",
+        "interval": 3,
+        "on-click": "kitty --class btop-float -e nvtop"
+    },
+    "custom/dnd": {
+        "exec": "~/.config/hypr/scripts/dnd.sh",
+        "return-type": "json",
+        "signal": 8,
+        "interval": "once",
+        "on-click": "~/.config/hypr/scripts/dnd.sh toggle"
+    },
+    "custom/power": {
+        "format": "\uf011",
+        "tooltip-format": "Power menu",
+        "on-click": "~/.config/hypr/scripts/power.sh"
     },
     "tray": { "spacing": 8 }
 }

@@ -208,6 +208,45 @@ This was two linked problems.
   `nm-connection-editor` (from `network-manager-gnome`) is still what the waybar
   module opens on click. `hyprland-setup.sh` warns if it is running again.
 
+### 11. Waybar disappeared; blank Surfshark tray icon
+
+- **Waybar died.** Kernel log: `waybar ... general protection fault ... in
+  libglibmm-2.4.so.1.3.0` at 10:58:54. Nothing in the user journal (not a systemd
+  restart; waybar was started by `exec-once`, so nothing restarted it).
+- **Theory, not confirmed:** `showtime` (the GNOME video player) segfaulted in
+  `libnvidia-eglcore` one second later and again at 10:59:00. It registers as an
+  MPRIS media player, and waybar's `mpris` module goes through glibmm. The player
+  appearing/vanishing may have triggered the crash.
+- **Mitigation:** `scripts/bar.sh` runs waybar in a restart loop and logs crashes
+  to `~/.cache/waybar-crashes.log`. The `mpris` module is still enabled; if the
+  bar crashes again, drop it first. Separate issue: `showtime` itself crashes in
+  the NVIDIA EGL library on this rig.
+- **Blank tray square:** the Surfshark snap (Electron) asks the tray for an icon
+  named `status_icon_1`, which does not exist. `config/icons/.../status_icon_1.svg`
+  (a Tokyo Night shield) is linked into `~/.local/share/icons/hicolor` by
+  `link.sh`. It renders correctly (verified by screenshot). waybar still logs
+  `Could not find the icon 'status_icon_1'`; that line is misleading. Right-click
+  on the icon opens the app's menu.
+- **Cosmetic:** with the VPN on, the waybar network module can show the tunnel
+  interface name (`surfshark_ipv6`) instead of "wired".
+
+### 12. Showtime (video player) crashes opening videos; takes waybar with it
+
+- **Confirmed trigger:** opening a screen recording in Showtime (GNOME's default
+  video player, 50.0) crashed Showtime, and waybar crashed at the same moment.
+- **Showtime:** journal shows `vkAllocateMemory(): A device memory allocation has
+  failed. (VK_ERROR_OUT_OF_DEVICE_MEMORY)` right as it resizes to the video, then
+  a segfault in `libnvidia-eglcore`. The GPU has 48 GB and uses ~2 GB, so it is not
+  real exhaustion. GTK4's default renderer is Vulkan.
+- **Test:** `GSK_RENDERER=gl showtime <recording>` ran for 8 s with no Vulkan
+  error and no crash (one run; not a long soak).
+- **Fix applied on the rig:** `env = GSK_RENDERER,gl` in `local.conf` (per-machine;
+  commented example in `local.conf.example`). Applies on next login; verify by
+  opening a recording from the launcher after logging back in.
+- **Waybar:** the glibmm crash fits Showtime appearing/vanishing on MPRIS (this
+  time confirmed as the trigger, mechanism still a theory). `mpris` now ignores
+  Showtime. If waybar still dies when a player crashes, drop the module.
+
 ---
 
 ## Open questions

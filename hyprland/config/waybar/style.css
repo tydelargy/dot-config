@@ -17,7 +17,8 @@
 window#waybar { background: transparent; color: @fg; }
 
 #workspaces, #window, #clock, #cpu, #memory,
-#pulseaudio, #network, #battery, #tray {
+#pulseaudio, #network, #battery, #tray,
+#mpris, #custom-recording, #custom-gpu, #custom-dnd, #custom-power {
     background: @bg;
     border-radius: 10px;
     padding: 0 12px;
@@ -51,3 +52,20 @@ tooltip label { color: @fg; }
 #cpu:hover, #memory:hover, #pulseaudio:hover, #network:hover, #clock:hover {
     background: rgba(59, 66, 97, 0.9);
 }
+
+#mpris { color: @dim; }
+#mpris.playing { color: @accent; }
+#custom-dnd.dnd { color: @warn; }
+#custom-power { color: @crit; }
+#custom-gpu, #mpris, #custom-dnd, #custom-power:hover { }
+#custom-gpu:hover, #mpris:hover, #custom-dnd:hover, #custom-power:hover {
+    background: rgba(59, 66, 97, 0.9);
+}
+
+#custom-recording.recording {
+    color: #1a1b26;
+    background: @crit;
+    font-weight: bold;
+    animation: rec-blink 1.2s ease-in-out infinite;
+}
+@keyframes rec-blink { 50% { background: rgba(247, 118, 142, 0.45); } }

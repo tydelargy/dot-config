@@ -15,7 +15,7 @@ sudo apt-get install -y \
     xdg-desktop-portal-hyprland xdg-desktop-portal-gtk \
     network-manager-gnome nwg-displays \
     brightnessctl playerctl grim slurp swappy wl-clipboard cliphist \
-    libnotify-bin jq btop pavucontrol \
+    libnotify-bin jq btop nvtop pavucontrol hyprpicker wf-recorder \
     fonts-jetbrains-mono fonts-font-awesome bibata-cursor-theme
 
 "$HERE/link.sh"
