@@ -109,6 +109,12 @@ All installed via apt.
 #### `ghostty.sh`
 Installs [Ghostty](https://ghostty.org/) terminal emulator via a third-party Ubuntu installer script.
 
+#### `obsidian-theme.sh`
+Installs the [Tokyo Night](https://community.obsidian.md/themes/tokyo-night) Obsidian theme (pinned release) into a vault read from Obsidian's own config, and makes it the active theme. Backs up `appearance.json` first. Obsidian must be closed. Works with any vault; independent of Hyprland.
+
+#### `firefox-theme.sh`
+Opens the [Minimalist Tokyo Night](https://addons.mozilla.org/en-US/firefox/addon/minimalist-tokyo-night/) Firefox theme page so you can click **Add to Firefox** (add-ons can't be installed from a script). Independent of Hyprland.
+
 #### `1pass.sh`
 Installs [1Password](https://1password.com/) for Linux. Configures the official apt repository with GPG signature verification.
 

@@ -30,7 +30,7 @@ link.sh           symlink configs into ~/.config, seed per-machine files
 setup.sh          hardware detection and health check
 config/           mirrors ~/.config
   hypr/           hyprland, hypridle, hyprlock, hyprpaper, scripts/
-  waybar/ fuzzel/ mako/ xdg-desktop-portal/ mimeapps.list
+  waybar/ fuzzel/ mako/ gtk-4.0/ icons/ xdg-desktop-portal/ mimeapps.list
 wallpapers/       default.png (plain Tokyo Night background)
 docs/troubleshooting.md   incident log, debugging, recovery
 ```
@@ -78,6 +78,15 @@ It detects, asks, and changes nothing on an ordinary single-GPU machine.
   background service runs once, and that no crash report is newer than the
   running session.
 - `--yes` accepts every offered fix.
+
+## Theming
+
+- **GTK4/libadwaita** (Nautilus, Text Editor, Loupe, Settings): Tokyo Night colors via
+  CSS variables in `config/gtk-4.0/gtk.css`. (`@define-color` does nothing on libadwaita 1.9.)
+- **GTK3** (pavucontrol, nm-connection-editor): Yaru-blue-dark, set at login. A GTK3
+  color override was tried and dropped: Yaru styles inner widgets, so it only half-applied.
+- **Qt** (`hyprland-dialog`): follows GTK through `qt6-gtk-platformtheme`.
+- These apply in the GNOME fallback session too, since they are shared user settings.
 
 ## Gotchas
 

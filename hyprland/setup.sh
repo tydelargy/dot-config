@@ -193,6 +193,12 @@ if command -v gsettings >/dev/null; then
     fi
 fi
 
+echo "== Theme"
+[ -f "$HOME/.config/gtk-4.0/gtk.css" ] && ok "GTK4 Tokyo Night stylesheet linked" \
+    || warn "~/.config/gtk-4.0/gtk.css missing (run link.sh)"
+if ls /usr/lib/*/qt6/plugins/platformthemes/libqgtk3.so >/dev/null 2>&1; then ok "Qt follows GTK (qt6-gtk-platformtheme)"
+else warn "qt6-gtk-platformtheme missing; Qt apps (hyprland-dialog) will not match (run install.sh)"; fi
+
 echo "== Tray"
 # nm-applet duplicates the waybar network module (and showed a dead icon).
 if pgrep -x nm-applet >/dev/null; then

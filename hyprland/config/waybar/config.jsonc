@@ -46,11 +46,22 @@
     },
     "pulseaudio": {
         "format": "{icon}  {volume}%",
-        "format-muted": "  muted",
-        "format-icons": { "default": ["", ""] },
+        "format-muted": "\uf026  muted",
+        "format-bluetooth": "\uf293  {volume}%",
+        "format-bluetooth-muted": "\uf293  muted",
+        // The icon shows WHICH output is active: monitor/HDMI, headphones, speakers, bluetooth.
+        "format-icons": {
+            "hdmi": "\uf26c",
+            "headphone": "\uf025",
+            "headset": "\uf025",
+            "speaker": "\uf028",
+            "default": ["\uf027", "\uf028"]
+        },
+        "tooltip-format": "{desc}\n{volume}%   (click: switch output, middle: mute, right: mixer)",
         "scroll-step": 5,
-        "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
-        "on-click-right": "pavucontrol"
+        "on-click": "~/.config/hypr/scripts/audio.sh",
+        "on-click-middle": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+        "on-click-right": "~/.config/hypr/scripts/audio.sh mixer"
     },
     "network": {
         "format-wifi": "  {signalStrength}%",

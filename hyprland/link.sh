@@ -42,6 +42,7 @@ link "$C/waybar/style.css"       "$CFG/waybar/style.css"
 link "$C/fuzzel/fuzzel.ini"      "$CFG/fuzzel/fuzzel.ini"
 link "$C/icons/hicolor/scalable/status/status_icon_1.svg" \
      "$HOME/.local/share/icons/hicolor/scalable/status/status_icon_1.svg"
+link "$C/gtk-4.0/gtk.css"        "$CFG/gtk-4.0/gtk.css"
 link "$C/mako/config"            "$CFG/mako/config"
 link "$C/xdg-desktop-portal/hyprland-portals.conf" \
      "$CFG/xdg-desktop-portal/hyprland-portals.conf"

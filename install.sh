@@ -86,6 +86,8 @@ run "claude.sh"      "Claude CLI"
 run "7zip.sh"        "7Zip"
 run "pavucontrol.sh" "Pavucontrol"
 run "obsidian.sh"    "Obsidian Markdown"
+run "obsidian-theme.sh" "Obsidian Tokyo Night theme (close Obsidian first)"
+run "firefox-theme.sh"   "Firefox Tokyo Night theme (opens the add-on page)"
 
 echo ""
 echo -e "${BOLD}${GREEN}Done!${NC}"

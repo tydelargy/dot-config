@@ -247,6 +247,32 @@ This was two linked problems.
   time confirmed as the trigger, mechanism still a theory). `mpris` now ignores
   Showtime. If waybar still dies when a player crashes, drop the module.
 
+### 13. GTK theming: `@define-color` is ignored
+
+- `~/.config/gtk-4.0/gtk.css` with `@define-color accent_bg_color ...` had no effect
+  on libadwaita 1.9 apps (headerbar stayed Yaru `#393939`). A sentinel rule
+  (`headerbar { background-color: red }`) did apply, proving the file loads; CSS
+  variables on `:root` (`--headerbar-bg-color` ...) also apply. The config uses variables.
+- GTK3 override (`@define-color theme_*` or plain `window` rules) did not take on
+  Yaru-blue-dark (inner widgets keep `#272727`); dropped.
+- Text Editor's text area uses GtkSourceView's own style scheme, not the app theme.
+
+### 14. Audio routing, pavucontrol size, and tray icon names
+
+- **pavucontrol** opened as a tiny floating window (no size rule), forcing scrolling,
+  and scrolling over a slider changes that volume. Now `size 1100 800`.
+- **Output routing:** audio on the rig has three layers: devices (USB Audio, GA102 HDMI,
+  Bluetooth) -> sinks (the USB device alone exposes S/PDIF, Speakers, Headphones) ->
+  per-app streams (each Firefox tab and Spotify routed separately). `audio.sh`
+  (fuzzel; needs `pactl` from `pulseaudio-utils`) picks the default output and moves
+  playing apps with it (`Super+A`), moves one app (`Super+Shift+A`), picks the input
+  (`Super+Ctrl+A`), or opens pavucontrol on the Output tab (`Super+Alt+A`). The waybar
+  volume icon shows the active output type; click opens the picker.
+- **Tray icons:** Spotify's tray item is `Passive` (waybar hides it). Surfshark names its
+  icon `status_icon_N`, N rising with each redraw (it was `_1`, then `_2`); the image is in
+  a snap-private temp dir. `link.sh` aliases `status_icon_1..50` to the shield and links
+  Spotify's icons from the snap. **Not yet verified visually for `status_icon_2`.**
+
 ---
 
 ## Open questions
