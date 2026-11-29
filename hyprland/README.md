@@ -54,7 +54,7 @@ docs/troubleshooting.md   incident log, debugging, recovery
 | Keybind | Action |
 |---|---|
 | `Super+Return` / `D` / `E` | Terminal / launcher / files |
-| `Super+Q` / `F` / `V` | Close / fullscreen / toggle floating |
+| `Super+Q` then `Q` / `Super+F` / `V` | Close (press Q twice within 1 s) / fullscreen / toggle floating |
 | `Super+1..9` (`+Shift`) | Go to workspace (move window there) |
 | `Super+L` | Lock screen |
 | `Super+Esc` | Power menu |
