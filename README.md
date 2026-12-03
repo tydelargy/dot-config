@@ -115,6 +115,12 @@ Installs [Spotify](https://www.spotify.com/) from the official snap (Spotify's o
 #### `gimp.sh`
 Installs the [GIMP](https://www.gimp.org/) image editor from Ubuntu's apt repository.
 
+#### `obsidian.sh`
+Installs a pinned Obsidian `.deb` (currently 1.15.1) and updates it when the pin changes. Pinned because Templater and Dragger need 1.13.0 or newer. Close Obsidian first.
+
+#### `obsidian-plugins.sh`
+Installs the shared plugin set (Templater, Longform, Typewriter Mode, Focus Mode, Excalidraw, Dragger) at pinned releases into a vault read from Obsidian's own config, checks each manifest id, and enables them in `community-plugins.json`. Needs Obsidian 1.13.0+ and Obsidian closed. Pass a vault path to skip the picker. Takes effect after you turn on community plugins in that vault once.
+
 #### `obsidian-theme.sh`
 Installs the [Tokyo Night](https://community.obsidian.md/themes/tokyo-night) Obsidian theme (pinned release) into a vault read from Obsidian's own config, and makes it the active theme. Backs up `appearance.json` first. Obsidian must be closed. Works with any vault; independent of Hyprland.
 
