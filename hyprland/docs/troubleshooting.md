@@ -191,8 +191,12 @@ This was two linked problems.
   `start-hyprland` still reports "Hyprland exit cleanly".
 - **Cause:** unknown; a null dereference (`segfault at 0x10`) in aquamarine
   during teardown. It plausibly involves tearing down the ASPEED output.
-- **Status:** **not verified fixed.** The GPU restriction may remove it, but no
-  Hyprland logout has happened since. This is the top open item.
+- **Status:** **still happens** with the GPU restriction (third logout, 17:52:09 on
+  2026-11-28). Same fault offset all three times (`libaquamarine` +0x85456, which is
+  inside `Aquamarine::CLogger::log` called with a null logger), so it is a
+  deterministic upstream bug in teardown, not the BMC output. Also kills
+  `xdg-desktop-portal-hyprland` (SEGV in libwayland-client) and `hyprpolkitagent`.
+  Next step is upstream/newer aquamarine (escalation ladder #7).
 
 ### 10. Cursor theme and duplicate network tray icon
 
@@ -272,6 +276,47 @@ This was two linked problems.
   icon `status_icon_N`, N rising with each redraw (it was `_1`, then `_2`); the image is in
   a snap-private temp dir. `link.sh` aliases `status_icon_1..50` to the shield and links
   Spotify's icons from the snap. **Not yet verified visually for `status_icon_2`.**
+
+### 15. Two waybars after logout and login (stale supervisor)
+- **Symptom:** after logging out and back in, two bars stacked at the top (y=6 and y=46);
+  one was missing modules.
+- **Cause:** `bar.sh` (the waybar restart loop) is an `exec-once` child of Hyprland. When
+  Hyprland segfaulted at logout (#9), the loop survived, kept restarting waybar (logged
+  as `exited with 1` every 6 s), and as soon as the new Hyprland created `wayland-1`
+  again it started a bar of its own, with the old session's environment. The new
+  session's own `bar.sh` then started a second one.
+- **Fix:** `bar.sh` takes a lock (waybar gets fd 9 closed so a stray bar cannot hold
+  it), and stops when `hyprctl version` fails, meaning its own compositor is gone.
+  SIGTERM/SIGINT exits are no longer treated as crashes. Verified live: one bar, a
+  second supervisor refuses to start, a supervisor with a dead compositor exits.
+- **Not explained:** the UI being unresponsive until a switch to tty3 and back.
+  The Hyprland log shows nothing specific. `Cannot commit when a page-flip is
+  awaiting` appears at startup in every session, including healthy 17-hour ones, so it
+  is not the discriminator. The log ends in a loop alternating cursor buffers 153/158
+  (176 re-imports), which fits the ghost-cursor family (#5) but is unproven.
+
+### 16. Very slow desktop after login (portal timeouts)
+- **Symptom:** after logout and login the wallpaper shows at once, but apps and the bar take a long time to come up. No tty recovery needed this time.
+- **Evidence (login at 18:36:14):** `xdg-desktop-portal` logged `Failed to close session
+  implementation: Timeout was reached` and, 25 s later, five `Failed to ReadAll() from
+  Settings implementation: Timeout was reached`. `hyprpolkitagent` (Qt) logged
+  `qt.qpa.theme.gnome ... NoReply` at 18:36:42. `xdg-desktop-portal-hyprland.service` was
+  `failed`. The portal process was the *old* one from 00:31. Hyprland, waybar, mako,
+  hyprpaper all started within 1 s, so the compositor itself was not slow.
+- **Cause (best fit, not reproduced):** the user's systemd manager outlives Hyprland. The
+  logout segfault (#9) killed `xdg-desktop-portal-hyprland` (SEGV in libwayland-client);
+  it hit its restart limit while no compositor existed and stayed `failed`. The surviving
+  portal frontend kept calling dead backends, and every GTK/Qt app waits on its Settings
+  call (about 25 s per timeout). `xdg-desktop-portal-gtk` only started on demand at 18:38:00.
+- **Fix:** `scripts/session-start.sh` (exec-once, replaces the bare
+  `dbus-update-activation-environment` and `hyprpolkitagent` lines): updates the activation
+  environment, `reset-failed`, restarts the portal backends then the frontend, starts the
+  polkit agent. Logs to `~/.cache/session-start.log`. Verified by running it live (all four
+  units active, nothing failed); **not verified on a fresh login.** If login is still slow,
+  compare `journalctl --user -b -g 'Timeout was reached'` timestamps with that log.
+- **Noise, not the cause:** in the GDM greeter's own systemd manager, `hypridle` and
+  `hyprpolkitagent` core-dump about 10 times in 10 s as greeter units start (no config
+  for that user). Apport handles each. It ends on its own before your session starts.
 
 ---
 
