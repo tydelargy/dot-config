@@ -89,6 +89,7 @@ run "obsidian.sh"    "Obsidian Markdown"
 run "spotify.sh"      "Spotify"
 run "gimp.sh"         "GIMP image editor"
 run "obsidian-theme.sh" "Obsidian Tokyo Night theme (close Obsidian first)"
+run "obsidian-plugins.sh" "Obsidian plugin set: Templater, Longform, focus, Excalidraw, Dragger (close Obsidian first)"
 run "firefox-theme.sh"   "Firefox Tokyo Night theme (opens the add-on page)"
 
 echo ""
