@@ -119,6 +119,11 @@ the cause.
 - **Status:** fixed *on the live session*. **Not yet verified on a fresh
   login** with the setting removed (see Open questions). **Confidence:** moderate.
 - **Rule:** do not force software cursors as a generic NVIDIA workaround.
+- **Second machine (2026-12-03):** the hybrid AMD+NVIDIA laptop showed the
+  same ghost on its first Hyprland login, with the cursor setting at the
+  default (`2`) and the panel on the AMD iGPU, so it is not NVIDIA-plane-only.
+  The live `hyprctl keyword cursor:no_hardware_cursors 0` was applied; whether
+  it cleared the ghost, and whether it returns on the next login, is unconfirmed.
 
 ### 6. `hyprland-guiutils` missing warning at login
 - **Symptom:** warning "You do not have hyprland-guiutils installed. This is a

@@ -11,6 +11,16 @@
 #   ls -l /dev/dri/by-path/ | rg card        # find your GPU's PCI path
 #   ln -sfn /dev/dri/by-path/pci-0000:00:00.0-card ~/.config/hypr/gpu-primary
 # env = AQ_DRM_DEVICES,/home/YOU/.config/hypr/gpu-primary
+#
+# Hybrid laptop (iGPU + NVIDIA dGPU): list BOTH, iGPU first. The iGPU renders
+# and drives the internal panel, so the dGPU can sleep; the dGPU stays listed
+# because some external ports (often DP/USB-C) are wired to it. Find which card
+# owns which port with: ls /sys/class/drm/ | rg -- '-'
+#   ln -sfn /dev/dri/by-path/pci-0000:06:00.0-card ~/.config/hypr/gpu-igpu
+#   ln -sfn /dev/dri/by-path/pci-0000:01:00.0-card ~/.config/hypr/gpu-dgpu
+# env = AQ_DRM_DEVICES,/home/YOU/.config/hypr/gpu-igpu:/home/YOU/.config/hypr/gpu-dgpu
+# Don't set the NVIDIA-only env vars (GBM_BACKEND, __GLX_VENDOR_LIBRARY_NAME,
+# LIBVA_DRIVER_NAME=nvidia) here: they push rendering onto the dGPU.
 
 # NVIDIA: if GTK4 apps (e.g. the Showtime video player) crash with
 # "vkAllocateMemory(): VK_ERROR_OUT_OF_DEVICE_MEMORY", use the OpenGL renderer:

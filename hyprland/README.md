@@ -130,8 +130,44 @@ enough, the doc has an escalation ladder (kernel parameters, NVIDIA module
 settings, blacklisting the `ast` driver, a newer Hyprland, and falling back to
 GNOME).
 
-**On a laptop or single-GPU desktop none of this applies**, and `setup.sh`
-will report nothing to do.
+**On a single-GPU desktop none of this applies**, and `setup.sh` will report
+nothing to do. Hybrid laptops have their own section below.
+
+## Special section: hybrid laptops (iGPU + NVIDIA)
+
+**The rig:** a laptop with an AMD Radeon Vega iGPU (`amdgpu`, drives `eDP-1`
+2560x1440 and `HDMI-A-1`) and an NVIDIA RTX 3070 Mobile (`nvidia` 595-open,
+drives `DP-1`/`DP-2`). Ubuntu 26.04, Hyprland 0.53.3.
+
+`setup.sh` does **not** handle this yet (it only knows BMC chips and reports
+"nothing to restrict"). Set it up by hand before the first Hyprland login:
+
+1. Check prerequisites: `nvidia_drm modeset=1` (Ubuntu's driver package sets it
+   in `/etc/modprobe.d/`), `libnvidia-egl-wayland1` installed, and
+   `nvidia-suspend`/`nvidia-resume` services enabled.
+2. Create colon-free links to both cards and set `AQ_DRM_DEVICES` with the
+   **iGPU first** in `local.conf` (the commented hybrid example in
+   `local.conf.example` shows how). iGPU first lets the dGPU runtime-suspend;
+   keeping the dGPU in the list keeps its external ports working.
+3. Don't add NVIDIA-only env vars; they move rendering onto the dGPU.
+4. Set the panel scale in `monitors.conf`. Hyprland's `auto` picked 1.6 on the
+   2560x1440 panel, which made waybar and the UI far larger than on the 5K
+   ultrawide; `monitor = eDP-1, 2560x1440@165, 0x0, 1.25` looks right (example
+   in `monitors.conf.example`).
+
+**Ghost cursor:** the laptop also showed the frozen second cursor from
+`docs/troubleshooting.md` #5 on its first login; see that entry.
+
+**Battery:** `nvidia-smi` wakes a suspended dGPU, so waybar's `gpu.sh` shows
+"GPU off" without querying it while the card is asleep
+(`cat /sys/bus/pci/devices/<dgpu>/power/runtime_status` should say `suspended`
+when idle).
+
+**Rollback:** if Hyprland won't start, pick "Ubuntu" at GDM and delete the
+`AQ_DRM_DEVICES` line from `~/.config/hypr/local.conf`.
+
+Open follow-ups (teach `setup.sh` to detect this, screen-off on idle) are in
+[`../install/FOLLOWUPS.md`](../install/FOLLOWUPS.md).
 
 ## Still to do
 

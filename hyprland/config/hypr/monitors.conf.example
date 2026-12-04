@@ -6,4 +6,8 @@
 #   monitor = DP-1, 5120x2160@180, 0x0, 1
 #   monitor = eDP-1, preferred, auto, 1.5
 #   monitor = HDMI-A-1, disable
+#
+# Hybrid laptop, 2560x1440@165 panel: auto picks 1.6 (UI too large); 1.25 is
+# what that laptop uses (1.333333 ~ 1920x1080 and 1.0 are the other clean options):
+#   monitor = eDP-1, 2560x1440@165, 0x0, 1.25
 monitor = , preferred, auto, auto
